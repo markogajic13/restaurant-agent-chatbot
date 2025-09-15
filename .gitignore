@@ -1,2 +1,15 @@
+# Environment variables
 .env
+
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local Chroma Vector Database
 db/
+
+# Secret keys
+restaurant/firebase-service-key.json

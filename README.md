@@ -1,152 +1,109 @@
-# LangChain Crash Course
+# RestaurantAgent: Conversational Ordering Chatbot
 
-Welcome to the LangChain Crash Course repository! This repo contains all the code examples you'll need to follow along with the LangChain Master Class for Beginners video. By the end of this course, you'll know how to use LangChain to create your own AI agents, build RAG chatbots, and automate tasks with AI.
+RestaurantAgent is a multi-lingual, task-oriented chatbot designed for restaurant food ordering. It leverages a Retrieval-Augmented Generation (RAG) pipeline to provide accurate, menu-grounded responses and integrates with Stripe for secure payment processing. The application is built with Python, using LangChain for the core AI logic and Streamlit for the user interface.
 
-## Course Outline
 
-1. **Setup Environment**
-2. **Chat Models**
-3. **Prompt Templates**
-4. **Chains**
-5. **RAG (Retrieval-Augmented Generation)**
-6. **Agents & Tools**
 
-## Getting Started
+## Features
 
-### Prerequisites
+- **Conversational Ordering**: A full-featured chat interface for browsing the menu, adding/removing items, and completing an order.
+- **RAG Pipeline**: Uses a vector database (Chroma) and `Mistral-7B` to ensure responses are grounded in the provided menu data, reducing hallucinations.
+- **Multilingual Support**: Automatically detects user language (supports English, Croatian, French, Italian) and translates both input and output.
+- **Stateful Conversation**: Manages order state, delivery details, and payment information throughout the session using a Pydantic model and Google Firestore for persistence.
+- **Dynamic Entity Extraction**: Uses a combination of alias mapping, regular expressions, and fuzzy matching (`rapidfuzz`) to robustly parse order items, addresses, and payment methods from natural language.
+- **Secure Payment Integration**: Integrates with **Stripe** to generate secure checkout links only after all order preconditions (items in cart, valid address) are met.
 
-- Python 3.10 or 3.11
-- Poetry (Follow this [Poetry installation tutorial](https://python-poetry.org/docs/#installation) to install Poetry on your system)
+## Tech Stack
 
-### Installation
+- **Backend**: Python 3.9+
+- **AI/LLM Framework**: LangChain
+- **Language Model**: `open-mistral-7b`
+- **Embeddings**: `mistral-embed`
+- **Vector Database**: ChromaDB
+- **Web Framework**: Streamlit
+- **Data Persistence**: Google Cloud Firestore
+- **Payment Processing**: Stripe
 
-1. Clone the repository:
+## Project Structure
 
-   ```bash
-   <!-- TODO: UPDATE TO MY  -->
-   git clone https://github.com/bhancockio/langchain-crash-course
-   cd langchain-crash-course
-   ```
+```
+.
+├── database/               # Raw menu data (.txt files)
+├── db/                     # Persisted Chroma vector store
+├── .env                    # Environment variables (API keys, etc.)
+├── main.py                 # Main application script
+├── menu_prices.json        # (Optional) JSON file with menu item prices
+├── product_price_id_mapping.json # (Optional) Mapping of item names to Stripe Price IDs
+├── requirements.txt        # Python dependencies
+└── README.md
+```
 
-2. Install dependencies using Poetry:
+## Setup and Installation
 
-   ```bash
-   poetry install --no-root
-   ```
+### 1. Prerequisites
 
-3. Set up your environment variables:
+- Python 3.9+
+- A Google Cloud project with Firestore enabled.
+- A Stripe account with API keys.
 
-   - Rename the `.env.example` file to `.env` and update the variables inside with your own values. Example:
+### 2. Clone the Repository
 
-   ```bash
-   mv .env.example .env
-   ```
+```bash
+git clone [https://github.com/markogajic13/restaurant-agent.git](https://github.com/markogajic13/restaurant-agent.git)
+cd restaurant-agent
+```
 
-4. Activate the Poetry shell to run the examples:
+### 3. Install Dependencies
 
-   ```bash
-   poetry shell
-   ```
+It is recommended to use a virtual environment.
 
-5. Run the code examples:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows use `venv\Scripts\activate`
+pip install -r requirements.txt
+```
 
-   ```bash
-    python 1_chat_models/1_chat_model_basic.py
-   ```
+### 4. Configure Environment Variables
 
-## Repository Structure
+Create a `.env` file in the root directory and add the following keys. You will also need to set up Google Cloud authentication (e.g., via `gcloud auth application-default login`).
 
-Here's a breakdown of the folders and what you'll find in each:
+```env
+# Mistral AI API Key
+MISTRAL_API_KEY="your_mistral_api_key"
 
-### 1. Chat Models
+# Stripe API Keys and Configuration
+STRIPE_API_KEY="sk_test_..."
+STRIPE_CURRENCY="eur" # or usd, etc.
 
-- `1_chat_model_basic.py`
-- `2_chat_model_basic_conversation.py`
-- `3_chat_model_alternatives.py`
-- `4_chat_model_conversation_with_user.py`
-- `5_chat_model_save_message_history_firestore.py`
+# Google Cloud Project ID
+GCP_PROJECT="your-gcp-project-id"
+```
 
-Learn how to interact with models like ChatGPT, Claude, and Gemini.
+### 5. Prepare the Knowledge Base
 
-### 2. Prompt Templates
+1.  Add your restaurant's menu as one or more `.txt` files inside the `database/` directory.
+2.  (Optional) If you are using Stripe prices directly, populate `product_price_id_mapping.json` with your product names and their corresponding Stripe Price IDs.
+3.  (Optional) If you are not using Stripe for prices, populate `menu_prices.json` with product names and their prices.
 
-- `1_prompt_template_basic.py`
-- `2_prompt_template_with_chat_model.py`
+### 6. Run the Application
 
-Understand the basics of prompt templates and how to use them effectively.
+The first time you run the application, it will build the vector database from the files in the `database/` directory. This may take a moment.
 
-### 3. Chains
+```bash
+streamlit run main.py
+```
 
-- `1_chains_basics.py`
-- `2_chains_under_the_hood.py`
-- `3_chains_extended.py`
-- `4_chains_parallel.py`
-- `5_chains_branching.py`
+The application will now be accessible in your web browser, typically at `http://localhost:8501`.
 
-Learn how to create chains using Chat Models and Prompts to automate tasks.
+## How It Works
 
-### 4. RAG (Retrieval-Augmented Generation)
-
-- `1a_rag_basics.py`
-- `1b_rag_basics.py`
-- `2a_rag_basics_metadata.py`
-- `2b_rag_basics_metadata.py`
-- `3_rag_text_splitting_deep_dive.py`
-- `4_rag_embedding_deep_dive.py`
-- `5_rag_retriever_deep_dive.py`
-- `6_rag_one_off_question.py`
-- `7_rag_conversational.py`
-- `8_rag_web_scrape_firecrawl.py`
-- `8_rag_web_scrape.py`
-
-Explore the technologies like documents, embeddings, and vector stores that enable RAG queries.
-
-### 5. Agents & Tools
-
-- `1_agent_and_tools_basics.py`
-- `agent_deep_dive/`
-  - `1_agent_react_chat.py`
-  - `2_react_docstore.py`
-- `tools_deep_dive/`
-  - `1_tool_constructor.py`
-  - `2_tool_decorator.py`
-  - `3_tool_base_tool.py`
-
-Learn about agents, how they work, and how to build custom tools to enhance their capabilities.
-
-## How to Use This Repository
-
-1. **Watch the Video:** Start by watching the LangChain Master Class for Beginners video on YouTube at 2X speed for a high-level overview.
-
-2. **Run the Code Examples:** Follow along with the code examples provided in this repository. Each section in the video corresponds to a folder in this repo.
-
-3. **Join the Community:** If you get stuck or want to connect with other AI developers, join the FREE Skool community [here](https://www.skool.com/ai-developer-accelerator/about).
-
-## Comprehensive Documentation
-
-Each script in this repository contains detailed comments explaining the purpose and functionality of the code. This will help you understand the flow and logic behind each example.
-
-## FAQ
-
-**Q: What is LangChain?**  
-A: LangChain is a framework designed to simplify the process of building applications that utilize language models.
-
-**Q: How do I set up my environment?**  
-A: Follow the instructions in the "Getting Started" section above. Ensure you have Python 3.10 or 3.11 installed, install Poetry, clone the repository, install dependencies, rename the `.env.example` file to `.env`, and activate the Poetry shell.
-
-**Q: I am getting an error when running the examples. What should I do?**  
-A: Ensure all dependencies are installed correctly and your environment variables are set up properly. If the issue persists, seek help in the Skool community or open an issue on GitHub.
-
-**Q: Can I contribute to this repository?**  
-A: Yes! Contributions are welcome. Please open an issue or submit a pull request with your changes.
-
-**Q: Where can I find more information about LangChain?**  
-A: Check out the official LangChain documentation and join the Skool community for additional resources and support.
-
-## Support
-
-If you encounter any issues or have questions, feel free to open an issue on GitHub or ask for help in the Skool community.
-
-## License
-
-This project is licensed under the MIT License.
+1.  **Vector Store Creation**: On first run, `build_vector_store()` reads all `.txt` files from the `database` folder, splits them into chunks, creates embeddings using Mistral, and stores them in a local Chroma vector database.
+2.  **User Interaction**: The Streamlit UI captures user input.
+3.  **Language Detection & Translation**: The user's language is detected, and the input is translated to a pivot language (English or Croatian) for processing.
+4.  **RAG Pipeline**: LangChain's `create_retrieval_chain` is used.
+    - A **history-aware retriever** first reformulates the user's query to be a standalone question.
+    - The retriever fetches relevant menu information from the ChromaDB.
+    - The LLM generates a response grounded in the retrieved context.
+5.  **Dialogue & State Management**: The `process_user_input` function is the core orchestrator. It uses helper functions to passively extract entities (address, payment), classifies the user's **intent**, and then updates the `ConversationMemory` Pydantic model. All changes are saved to Firestore.
+6.  **Payment**: When the user is ready to check out and all preconditions are met, the `build_checkout` function calls the Stripe API to create a secure payment session and link.
+7.  **Response**: The generated response is translated back into the user's original language and displayed in the UI.
